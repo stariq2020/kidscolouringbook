@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌈 Fantasy Animal Coloring Book 🎨</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bubblegum+Sans&family=Fredoka:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #ffebf2;
+            --panel-bg: #ffffff;
+            --accent-color: #ff6bbc;
+            --button-hover: #ff47a5;
+            --text-color: #4a4a4a;
+            --shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Fredoka', sans-serif;
+            background: var(--primary-bg);
+            background-image: radial-gradient(#ffd1dc 2px, transparent 2px);
+            background-size: 30px 30px;
+            color: var(--text-color);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        header {
+            text-align: center;
+            padding: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        h1 {
+            font-family: 'Bubblegum Sans', cursive;
+            font-size: 3.5rem;
+            color: #ff1493;
+            text-shadow: 3px 3px 0 #fff, 6px 6px 0 #ffc0cb;
+            margin: 0;
+        }
+
+        .main-container {
+            display: flex;
+            gap: 30px;
+            padding: 20px;
+            max-width: 1200px;
+            width: 100%;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .selector-panel {
+            background: var(--panel-bg);
+            padding: 20px;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            border: 8px solid #ffc0cb;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 300px;
+        }
+
+        .animal-btn {
+            background: #fff;
+            border: 3px solid #eee;
+            border-radius: 20px;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            font-size: 1.1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .animal-btn:hover {
+            transform: scale(1.05) rotate(2deg);
+            border-color: var(--accent-color);
+            background: #fff0f6;
+        }
+
+        .animal-btn.active {
+            background: var(--accent-color);
+            color: white;
+            border-color: #ff1493;
+            box-shadow: 0 5px 15px rgba(255, 107, 188, 0.4);
+        }
+
+        .animal-btn span {
+            font-size: 2rem;
+        }
+
+        .canvas-area {
+            background: white;
+            padding: 40px;
+            border-radius: 40px;
+            box-shadow: var(--shadow);
+            border: 12px solid white;
+            outline: 5px dashed #ffc0cb;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 550px;
+            min-height: 550px;
+        }
+
+        svg {
+            width: 500px;
+            height: 500px;
+            cursor: crosshair;
+            filter: drop-shadow(0 5px 15px rgba(0,0,0,0.05));
+        }
+
+        .color-path {
+            fill: #ffffff;
+            stroke: #333;
+            stroke-width: 2;
+            stroke-linejoin: round;
+            transition: fill 0.3s ease, stroke 0.3s ease;
+        }
+
+        .color-path:hover {
+            fill: #fdfdfd;
+            stroke: var(--accent-color);
+            stroke-width: 3;
+        }
+
+        .palette {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 30px;
+            background: rgba(255,255,255,0.9);
+            padding: 20px;
+            border-radius: 50px;
+            box-shadow: var(--shadow);
+            border: 3px solid #ffebee;
+        }
+
+        .color-swatch {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+            transition: transform 0.2s;
+        }
+
+        .color-swatch:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .color-swatch.active {
+            transform: scale(1.3);
+            border-color: #4a4a4a;
+            box-shadow: 0 0 0 4px white, 0 0 0 6px var(--accent-color);
+        }
+
+        .controls {
+            margin-top: 25px;
+            display: flex;
+            gap: 20px;
+        }
+
+        .action-btn {
+            padding: 15px 30px;
+            border-radius: 25px;
+            border: none;
+            font-family: 'Fredoka', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .reset-btn { background: #ffcccc; color: #cc0000; }
+        .reset-btn:hover { background: #ffb3b3; transform: translateY(-2px); }
+        .save-btn { background: #ccffcc; color: #006600; }
+        .save-btn:hover { background: #b3ffb3; transform: translateY(-2px); }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            pointer-events: none;
+            z-index: 100;
+            border-radius: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .main-container { flex-direction: column; align-items: center; }
+            .canvas-area { min-width: 320px; padding: 20px; }
+            svg { width: 300px; height: 300px; }
+            .selector-panel { width: 90%; grid-template-columns: repeat(3, 1fr); }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>🌈 Fantasy Animal Coloring Book 🎨</h1>
+    </header>
+
+    <div class="main-container">
+        <div class="selector-panel" id="animalSelector"></div>
+
+        <div class="canvas-area">
+            <svg id="coloringSvg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"></svg>
+            <div class="palette" id="colorPalette"></div>
+            <div class="controls">
+                <button class="action-btn reset-btn" onclick="resetDrawing()">♻️ Start Over</button>
+                <button class="action-btn save-btn" onclick="saveDrawing()">⭐ Save Masterpiece</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const animals = {
+            'Elephant': {
+                emoji: '🐘',
+                paths: [
+                    'M 100,60 C 60,60 50,80 50,110 C 50,140 70,150 100,150 C 130,150 150,140 150,110 C 150,80 140,60 100,60',
+                    'M 100,60 C 80,60 70,50 70,80 C 70,100 80,110 100,110 C 120,110 130,100 130,80 C 130,50 120,60 100,60',
+                    'M 70,75 C 40,60 30,90 40,110 C 50,120 65,110 70,100',
+                    'M 130,75 C 160,60 170,90 160,110 C 150,120 135,110 130,100',
+                    'M 100,110 C 100,130 90,140 80,140 C 70,140 70,130 75,125 C 80,120 90,125 95,125',
+                    'M 70,150 L 65,170 L 85,170 L 80,150',
+                    'M 130,150 L 135,170 L 115,170 L 120,150',
+                    'M 85,85 A 2,2 0 1 0 89,85 A 2,2 0 1 0 85,85',
+                    'M 111,85 A 2,2 0 1 0 115,85 A 2,2 0 1 0 111,85'
+                ]
+            },
+            'Cat': {
+                emoji: '🐱',
+                paths: [
+                    'M 100,160 C 60,160 50,120 50,110 C 50,100 60,90 100,90 C 140,90 150,100 150,110 C 150,120 140,160 100,160',
+                    'M 100,90 C 70,90 60,70 60,60 C 60,40 70,30 100,30 C 130,30 140,40 140,60 C 140,70 130,90 100,90',
+                    'M 70,40 L 60,20 L 85,35',
+                    'M 130,40 L 140,20 L 115,35',
+                    'M 150,130 C 170,130 180,110 170,100 C 160,90 150,110 150,120',
+                    'M 70,160 L 65,175 L 80,175 L 75,160',
+                    'M 130,160 L 135,175 L 120,175 L 125,160',
+                    'M 85,55 A 3,3 0 1 0 91,55 A 3,3 0 1 0 85,55',
+                    'M 109,55 A 3,3 0 1 0 115,55 A 3,3 0 1 0 109,55',
+                    'M 97,65 L 103,65 L 100,70 Z'
+                ]
+            },
+            'Dragon': {
+                emoji: '🐲',
+                paths: [
+                    'M 100,160 C 50,160 40,110 60,90 C 80,70 120,70 140,90 C 160,110 150,160 100,160',
+                    'M 130,90 C 140,60 160,50 170,60 C 180,70 170,90 160,95 C 150,100 140,95 130,90',
+                    'M 155,55 L 160,40 L 165,55',
+                    'M 165,55 L 170,40 L 175,55',
+                    'M 80,100 C 50,70 30,80 40,110 C 50,140 80,130 80,100',
+                    'M 120,100 C 150,70 170,80 160,110 C 150,140 120,130 120,100',
+                    'M 70,160 L 60,180 L 80,180 L 90,160',
+                    'M 130,160 L 140,180 L 120,180 L 110,160',
+                    'M 165,65 A 2,2 0 1 0 169,65 A 2,2 0 1 0 165,65',
+                    'M 100,70 L 105,60 L 110,70',
+                    'M 115,75 L 120,65 L 125,75'
+                ]
+            },
+            'Butterfly': {
+                emoji: '🦋',
+                paths: [
+                    'M 95,60 L 105,60 L 105,140 L 95,140 Z',
+                    'M 95,80 C 40,40 20,80 95,100',
+                    'M 95,105 C 40,140 60,170 95,130',
+                    'M 105,80 C 160,40 180,80 105,100',
+                    'M 105,105 C 160,140 140,170 105,130',
+                    'M 98,60 C 90,50 85,55 85,45',
+                    'M 102,60 C 110,50 115,55 115,45'
+                ]
+            },
+            'Owl': {
+                emoji: '🦉',
+                paths: [
+                    'M 100,170 C 60,170 50,110 50,90 C 50,70 70,60 100,60 C 130,60 150,70 150,90 C 150,110 140,170 100,170',
+                    'M 80,90 C 70,70 95,70 95,90 C 95,110 70,110 80,90',
+                    'M 120,90 C 110,70 135,70 135,90 C 135,110 110,110 120,90',
+                    'M 82,90 A 3,3 0 1 0 86,90 A 3,3 0 1 0 82,90',
+                    'M 118,90 A 3,3 0 1 0 122,90 A 3,3 0 1 0 118,90',
+                    'M 96,100 L 104,100 L 100,115 Z',
+                    'M 80,160 L 75,175 L 90,175 L 85,160',
+                    'M 120,160 L 125,175 L 110,175 L 115,160'
+                ]
+            }
+        };
+
+        const colors = [
+            '#FF595E', '#FFCA3A', '#8AC926', '#1982C4', '#6A4C93',
+            '#FF924C', '#FFC300', '#C71585', '#00FA9A', '#B0C4DE',
+            '#FF69B4', '#E6E6FA', '#F5F5DC', '#40E0D0', '#FFD700'
+        ];
+
+        let selectedColor = colors[0];
+        let currentAnimal = 'Elephant';
+
+        function init() {
+            const selector = document.getElementById('animalSelector');
+            Object.keys(animals).forEach(name => {
+                const btn = document.createElement('button');
+                btn.className = `animal-btn ${name === currentAnimal ? 'active' : ''}`;
+                btn.innerHTML = `<span>${animals[name].emoji}</span> ${name}`;
+                btn.onclick = () => selectAnimal(name, btn);
+                selector.appendChild(btn);
+            });
+
+            const palette = document.getElementById('colorPalette');
+            colors.forEach(color => {
+                const swatch = document.createElement('div');
+                swatch.className = `color-swatch ${color === selectedColor ? 'active' : ''}`;
+                swatch.style.backgroundColor = color;
+                swatch.onclick = () => selectColor(color, swatch);
+                palette.appendChild(swatch);
+            });
+
+            loadAnimal();
+        }
+
+        function selectAnimal(name, btn) {
+            currentAnimal = name;
+            document.querySelectorAll('.animal-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            loadAnimal();
+        }
+
+        function selectColor(color, swatch) {
+            selectedColor = color;
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            swatch.classList.add('active');
+        }
+
+        function loadAnimal() {
+            const svg = document.getElementById('coloringSvg');
+            svg.innerHTML = '';
+            const animalData = animals[currentAnimal];
+
+            animalData.paths.forEach(pathD => {
+                const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                path.setAttribute('d', pathD);
+                path.setAttribute('class', 'color-path');
+                path.onclick = (e) => {
+                    e.target.style.fill = selectedColor;
+                    createConfetti(e.pageX, e.pageY);
+                };
+                svg.appendChild(path);
+            });
+        }
+
+        function resetDrawing() {
+            loadAnimal();
+        }
+
+        function saveDrawing() {
+            alert('🌟 Magic! Your masterpiece has been saved to the Gallery of Wonders! 🌟');
+            for(let i=0; i<100; i++) {
+                setTimeout(() => {
+                    createConfetti(Math.random() * window.innerWidth, Math.random() * window.innerHeight);
+                }, i * 10);
+            }
+        }
+
+        function createConfetti(x, y) {
+            const confetti = document.createElement('div');
+            confetti.className = 'confetti';
+            confetti.style.left = x + 'px';
+            confetti.style.top = y + 'px';
+            confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+
+            const angle = Math.random() * Math.PI * 2;
+            const velocity = 2 + Math.random() * 4;
+            let posX = x;
+            let posY = y;
+            let vx = Math.cos(angle) * velocity;
+            let vy = Math.sin(angle) * velocity;
+
+            document.body.appendChild(confetti);
+
+            const animate = () => {
+                posX += vx;
+                posY += vy;
+                vy += 0.1;
+                confetti.style.left = posX + 'px';
+                confetti.style.top = posY + 'px';
+                if (posY < window.innerHeight) {
+                    requestAnimationFrame(animate);
+                } else {
+                    confetti.remove();
+                }
+            };
+            requestAnimationFrame(animate);
+        }
+
+        init();
+    </script>
+</body>
+</html>
